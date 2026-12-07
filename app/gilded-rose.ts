@@ -10,6 +10,16 @@ export class Item {
   }
 }
 
+const AGED_BRIE = 'Aged Brie';
+const BACKSTAGE_PASSES = 'Backstage passes to a TAFKAL80ETC concert';
+const SULFURAS = 'Sulfuras, Hand of Ragnaros';
+const CONJURED = 'Conjured Mana Cake';
+
+const MAX_QUALITY = 50;
+const MIN_QUALITY = 0;
+const BACKSTAGE_DOUBLE_INCREASE_THRESHOLD = 11;
+const BACKSTAGE_TRIPLE_INCREASE_THRESHOLD = 6;
+
 export class GildedRose {
   items: Array<Item>;
 
@@ -18,50 +28,104 @@ export class GildedRose {
   }
 
   updateQuality() {
-    for (let i = 0; i < this.items.length; i++) {
-      if (this.items[i].name != 'Aged Brie' && this.items[i].name != 'Backstage passes to a TAFKAL80ETC concert') {
-        if (this.items[i].quality > 0) {
-          if (this.items[i].name != 'Sulfuras, Hand of Ragnaros') {
-            this.items[i].quality = this.items[i].quality - 1
-          }
-        }
+
+    function isNormalItem(item: Item): boolean {
+      return item.name !== BACKSTAGE_PASSES &&
+        item.name !== AGED_BRIE &&
+        item.name !== SULFURAS &&
+        item.name !== CONJURED;
+    }
+
+    function isSulfuras(item: Item): boolean {
+      return item.name === SULFURAS;
+    }
+
+    function decreaseQuality(item: Item, amount: number): void {
+      item.quality = Math.max(MIN_QUALITY, item.quality - amount);
+    }
+
+    function increaseQuality(item: Item): void {
+      if (item.quality < MAX_QUALITY) {
+        item.quality = item.quality + 1;
+      }
+    }
+
+    function isBackStagePasses(item: Item): boolean {
+      return item.name === BACKSTAGE_PASSES;
+    }
+
+    function isAgedBrie(item: Item): boolean {
+      return item.name === AGED_BRIE;
+    }
+
+    function resetQualityAfterConcertPasses(item: Item): void {
+      item.quality = MIN_QUALITY;
+    }
+
+    function isConjured(item: Item): boolean {
+      return item.name === CONJURED;
+    }
+
+    function updateItemQuality(item: Item): void {
+      if (isNormalItem(item)) {
+        decreaseQuality(item, 1);
+      } else if (isConjured(item)) {
+        decreaseQuality(item, 2);
       } else {
-        if (this.items[i].quality < 50) {
-          this.items[i].quality = this.items[i].quality + 1
-          if (this.items[i].name == 'Backstage passes to a TAFKAL80ETC concert') {
-            if (this.items[i].sellIn < 11) {
-              if (this.items[i].quality < 50) {
-                this.items[i].quality = this.items[i].quality + 1
-              }
-            }
-            if (this.items[i].sellIn < 6) {
-              if (this.items[i].quality < 50) {
-                this.items[i].quality = this.items[i].quality + 1
-              }
-            }
+        increaseQuality(item);
+
+        if (isBackStagePasses(item)) {
+          if (item.sellIn < BACKSTAGE_DOUBLE_INCREASE_THRESHOLD) {
+            increaseQuality(item);
+          }
+
+          if (item.sellIn < BACKSTAGE_TRIPLE_INCREASE_THRESHOLD) {
+            increaseQuality(item);
           }
         }
       }
-      if (this.items[i].name != 'Sulfuras, Hand of Ragnaros') {
-        this.items[i].sellIn = this.items[i].sellIn - 1;
+    }
+
+    function updateItemSellIn(item: Item): void {
+      if (!isSulfuras(item)) {
+        item.sellIn = item.sellIn - 1;
       }
-      if (this.items[i].sellIn < 0) {
-        if (this.items[i].name != 'Aged Brie') {
-          if (this.items[i].name != 'Backstage passes to a TAFKAL80ETC concert') {
-            if (this.items[i].quality > 0) {
-              if (this.items[i].name != 'Sulfuras, Hand of Ragnaros') {
-                this.items[i].quality = this.items[i].quality - 1
-              }
-            }
-          } else {
-            this.items[i].quality = this.items[i].quality - this.items[i].quality
-          }
-        } else {
-          if (this.items[i].quality < 50) {
-            this.items[i].quality = this.items[i].quality + 1
-          }
-        }
+    }
+
+    function updateExpiredItemQuality(item: Item): void {
+      if (item.sellIn >= 0) {
+        return;
       }
+
+      if (isBackStagePasses(item)) {
+        resetQualityAfterConcertPasses(item);
+        return;
+      }
+
+      if (isAgedBrie(item)) {
+        increaseQuality(item);
+        return;
+      }
+
+      if (isSulfuras(item)) {
+        return;
+      }
+
+      if (isConjured(item)) {
+        decreaseQuality(item, 2);
+        return;
+      }
+
+      decreaseQuality(item, 1);
+    }
+
+    for (const item of this.items) {
+
+      updateItemQuality(item);
+
+      updateItemSellIn(item);
+
+      updateExpiredItemQuality(item);
     }
 
     return this.items;

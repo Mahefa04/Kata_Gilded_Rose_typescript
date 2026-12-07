@@ -20,12 +20,12 @@ describe('Gilded Rose', () => {
   });
 
   it('should not decrease quality below zero after sell date', () => {
-  const gildedRose = new GildedRose([new Item('+5 Dexterity Vest', 0, 0)]);
-  const items = gildedRose.updateQuality()[0];
-      const item = items[0];
-  expect(item.sellIn).to.equal(-1);
-  expect(item.quality).to.equal(0);
-});
+    const gildedRose = new GildedRose([new Item('+5 Dexterity Vest', 0, 0)]);
+    const items = gildedRose.updateQuality();
+    const item = items[0];
+    expect(item.sellIn).to.equal(-1);
+    expect(item.quality).to.equal(0);
+  });
 
   it('should verify Aged Brie', () => {
     const gildedRose = new GildedRose([new Item('Aged Brie', 2, 0)]);
@@ -52,12 +52,12 @@ describe('Gilded Rose', () => {
   });
 
   it('should not increase Aged Brie above 50 after sell date', () => {
-  const gildedRose = new GildedRose([new Item('Aged Brie', 0, 50)]);
-  const items = gildedRose.updateQuality()[0];
-  const item = items[0];
-  expect(item.sellIn).to.equal(-1);
-  expect(item.quality).to.equal(50);
-});
+    const gildedRose = new GildedRose([new Item('Aged Brie', 0, 50)]);
+    const items = gildedRose.updateQuality();
+    const item = items[0];
+    expect(item.sellIn).to.equal(-1);
+    expect(item.quality).to.equal(50);
+  });
 
   it('should verify Sulfuras', () => {
     const gildedRose = new GildedRose([new Item('Sulfuras, Hand of Ragnaros', 0, 80)]);
@@ -68,12 +68,12 @@ describe('Gilded Rose', () => {
   });
 
   it('should not change Sulfuras', () => {
-  const gildedRose = new GildedRose([new Item('Sulfuras, Hand of Ragnaros', 10, 80)]);
-  const items = gildedRose.updateQuality();
-  const item = items[0];
-  expect(item.sellIn).to.equal(10);
-  expect(item.quality).to.equal(80);
-});
+    const gildedRose = new GildedRose([new Item('Sulfuras, Hand of Ragnaros', 10, 80)]);
+    const items = gildedRose.updateQuality();
+    const item = items[0];
+    expect(item.sellIn).to.equal(10);
+    expect(item.quality).to.equal(80);
+  });
 
   it('should verify backstage passes for items with more than 10 days to sell', () => {
     const gildedRose = new GildedRose([new Item('Backstage passes to a TAFKAL80ETC concert', 15, 20)]);
@@ -193,5 +193,6 @@ describe('Gilded Rose', () => {
     const item = items[0];
     expect(item.sellIn).to.equal(2);
     expect(item.quality).to.equal(4);
+
   });
 });
